@@ -77,6 +77,17 @@ aptx show vim                 # passed through to `apt show vim`
 ./deb/build_deb.sh 0.1.0     # produces aptx_0.1.0_all.deb
 ```
 
+## Release
+
+Pushing a `v*` tag builds the `.deb` in CI and creates a GitHub Release automatically:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The `.deb` is attached to the Release as an asset and is never committed to the repo.
+
 ## Development
 
 ```bash
