@@ -5,23 +5,38 @@ import sys
 
 from aptx import __version__
 from aptx.cache import rebuild
-from aptx.core import do_install, do_remove, do_update, require_root
+from aptx.core import do_install, do_update, require_root
 from aptx.i18n import MSG, detect_lang
 from aptx.recommend import prompt_recommendations
 
 REC_INSTALL = 3
 REC_REMOVE = 2
 TRANSPARENT_BIN = "apt"
+# 这些选项表示“不真正改变系统”，安装/卸载后不应触发推荐
+_SIMULATE_FLAGS = ("-s", "--simulate", "--dry-run", "--print-uris", "--download-only")
 
 
 def _transparent(argv: list[str]) -> int:
-    """把其余命令原样透传给系统 apt，stdout/stderr/退出码透传。"""
+    """把命令及其选项原样透传给系统 apt，stdout/stderr/退出码透传。"""
     try:
         return subprocess.call([TRANSPARENT_BIN] + argv)
     except FileNotFoundError:
         m = MSG[detect_lang()]
         print(m["transparent_missing"].format(prog=TRANSPARENT_BIN), file=sys.stderr)
         return 127
+
+
+def _first_package(args: list[str]) -> str | None:
+    """取参数里第一个非选项的包名（作为推荐目标）。"""
+    for a in args:
+        if a.startswith("-"):
+            continue
+        return a
+    return None
+
+
+def _is_simulate(args: list[str]) -> bool:
+    return any(a in _SIMULATE_FLAGS for a in args)
 
 
 def _os_release() -> tuple[str, str]:
@@ -94,9 +109,12 @@ def main(argv: list[str] | None = None) -> int:
         require_root(lang)
         if not _check_supported(lang):
             return 1
-        do_install(argv[1:], lang)
-        prompt_recommendations(argv[1], REC_INSTALL, lang, _install_selected)
-        return 0
+        rc = _transparent(["install"] + argv[1:])
+        if rc == 0 and not _is_simulate(argv[1:]):
+            target = _first_package(argv[1:])
+            if target:
+                prompt_recommendations(target, REC_INSTALL, lang, _install_selected)
+        return rc
 
     if cmd == "remove":
         if not argv[1:]:
@@ -105,9 +123,12 @@ def main(argv: list[str] | None = None) -> int:
         require_root(lang)
         if not _check_supported(lang):
             return 1
-        do_remove(argv[1:], lang)
-        prompt_recommendations(argv[1], REC_REMOVE, lang, _install_selected)
-        return 0
+        rc = _transparent(["remove"] + argv[1:])
+        if rc == 0 and not _is_simulate(argv[1:]):
+            target = _first_package(argv[1:])
+            if target:
+                prompt_recommendations(target, REC_REMOVE, lang, _install_selected)
+        return rc
 
     return _transparent(argv)
 

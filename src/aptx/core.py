@@ -49,18 +49,3 @@ def do_install(names: list[str], lang: str) -> None:
     except Exception as e:  # noqa: BLE001
         print(m["commit_failed"].format(err=e), file=sys.stderr)
         sys.exit(1)
-
-
-def do_remove(names: list[str], lang: str) -> None:
-    m = MSG[lang]
-    cache = apt.Cache()
-    for name in names:
-        if name not in cache:
-            print(m["pkg_not_found"].format(name=name), file=sys.stderr)
-            sys.exit(1)
-        cache[name].mark_delete(purge=False)
-    try:
-        _commit(cache)
-    except Exception as e:  # noqa: BLE001
-        print(m["commit_failed"].format(err=e), file=sys.stderr)
-        sys.exit(1)

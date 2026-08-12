@@ -59,6 +59,50 @@ class CliTest(unittest.TestCase):
             rc = cli.main(["install"])
         self.assertEqual(rc, 2)
 
+    def test_install_passes_through_to_apt(self):
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.subprocess.call", return_value=0
+        ) as call, mock.patch("aptx.cli.prompt_recommendations") as prompt:
+            rc = cli.main(["install", "vim"])
+        call.assert_called_once_with(["apt", "install", "vim"])
+        prompt.assert_called_once()
+        self.assertEqual(rc, 0)
+
+    def test_install_with_options_passes_target_and_options(self):
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.subprocess.call", return_value=0
+        ) as call, mock.patch("aptx.cli.prompt_recommendations") as prompt:
+            rc = cli.main(["install", "-y", "vim"])
+        call.assert_called_once_with(["apt", "install", "-y", "vim"])
+        args = prompt.call_args[0]
+        self.assertEqual(args[0], "vim")
+        self.assertEqual(rc, 0)
+
+    def test_install_simulate_skips_recommendations(self):
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.subprocess.call", return_value=0
+        ), mock.patch("aptx.cli.prompt_recommendations") as prompt:
+            rc = cli.main(["install", "-s", "vim"])
+        prompt.assert_not_called()
+        self.assertEqual(rc, 0)
+
+    def test_install_failure_skips_recommendations(self):
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.subprocess.call", return_value=1
+        ), mock.patch("aptx.cli.prompt_recommendations") as prompt:
+            rc = cli.main(["install", "vim"])
+        prompt.assert_not_called()
+        self.assertEqual(rc, 1)
+
+    def test_remove_passes_through_to_apt(self):
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.subprocess.call", return_value=0
+        ) as call, mock.patch("aptx.cli.prompt_recommendations") as prompt:
+            rc = cli.main(["remove", "vim"])
+        call.assert_called_once_with(["apt", "remove", "vim"])
+        prompt.assert_called_once()
+        self.assertEqual(rc, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
