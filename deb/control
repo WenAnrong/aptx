@@ -1,0 +1,13 @@
+Package: aptx
+Version: 0.1.0
+Section: admin
+Priority: optional
+Architecture: all
+Depends: python3, python3-apt, python3-distro
+Maintainer: aptx developers <aptx@example.com>
+Description: apt wrapper with software recommendations
+ aptx is a thin wrapper around apt that recommends similar packages
+ after installing or removing software. It builds a local SQLite
+ cache during 'aptx update' and suggests packages by debtags/section
+ at install/remove time, with interactive y/N confirmation in the
+ system language. All other apt commands are passed through to apt.
