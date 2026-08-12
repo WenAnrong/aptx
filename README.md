@@ -25,15 +25,16 @@
 
 直接克隆本仓库，然后运行安装脚本：
 
-````bash
+```bash
 git clone https://github.com/WenAnrong/aptx.git
+cd aptx
 ```
 
 **方式一：安装脚本（推荐）**
 
 ```bash
 sudo ./install.sh
-````
+```
 
 卸载时使用 `uninstall.sh`：
 
@@ -105,8 +106,8 @@ aptx show vim
 ### 开发与测试
 
 ```bash
-python3 -m unittest discover -v                  # 单元测试（无需 root）
-python3 -m unittest tests.test_integration -v    # 真机集成测试（需 python3-apt）
+python3 -m unittest discover -v                                     # 单元测试（无需 root）
+APTX_RUN_INTEGRATION=1 python3 -m unittest tests.test_integration -v  # 真机集成测试（需 python3-apt）
 ```
 
 CI 会在 `debian:12`、`debian:13`、`ubuntu:22.04`、`ubuntu:24.04` 四个容器中跑完整测试（见 `.github/workflows/test.yml`）。

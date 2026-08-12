@@ -10,7 +10,10 @@ except ImportError:  # pragma: no cover
     apt = None
 
 
-@unittest.skipUnless(apt is not None, "requires python3-apt")
+@unittest.skipUnless(
+    apt is not None and os.environ.get("APTX_RUN_INTEGRATION") == "1",
+    "requires APTX_RUN_INTEGRATION=1 and python3-apt",
+)
 class IntegrationTest(unittest.TestCase):
     def test_rebuild_real_cache(self):
         from aptx import cache as acache
