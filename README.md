@@ -1,104 +1,145 @@
 # aptx
 
-An apt wrapper that **recommends similar software** after you install or remove packages.
+**带软件推荐的 apt 增强封装器** —— 在安装/卸载软件后，自动推荐同类软件。
 
-- `aptx update` — updates package lists **and** rebuilds a local SQLite recommendation cache
-- `aptx install <pkg>` — installs the package, then recommends **3 similar packages**
-- `aptx remove <pkg>` — removes the package, then recommends **2 similar packages**
-- Every other `apt` command (`show`, `search`, `list`, `upgrade`, ...) is passed straight through to the system `apt`
+- `aptx update`：更新软件源，同时构建本地推荐缓存（SQLite）
+- `aptx install <包>`：安装软件，成功后推荐 **3 款同类软件**
+- `aptx remove <包>`：卸载软件，完成后推荐 **2 款同类软件**
+- 其余 `apt` 命令（`show`/`search`/`list`/`upgrade`…）原样透传给系统 `apt`
+- 推荐逐个展示、`y/N` 确认（回车默认不装）；界面按系统语言自动切换**中英文**（`LANG` 以 `zh` 开头即为中文）
 
-Recommendations are shown one by one and confirmed with `y/N` (Enter = skip). The UI automatically switches between **Chinese and English** based on your system locale (`LANG` starting with `zh` → Chinese).
+---
 
-## Why this exists
+## 快速开始（普通用户）
 
-Package descriptions already live in the package lists on your disk (the same data `apt` reads).
-`aptx` simply caches that metadata in SQLite during `update` so recommendations are instant, and
-matches "similar" packages using Debian's **debtags** (`use::`, `role::`, ...), falling back to the
-`Section` field when debtags is not installed.
+### 支持的系统
 
-## Requirements
+| 系统   | 版本                |
+| ------ | ------------------- |
+| Debian | >= 12 (bookworm)    |
+| Ubuntu | >= 22.04 LTS (jammy/noble 等) |
 
-| System | Version                          |
-| ------ | -------------------------------- |
-| Debian | >= 12 (bookworm)                 |
-| Ubuntu | >= 22.04 LTS (jammy, noble, ...) |
+安装时依赖 `python3-apt`（用 `.deb` 方式会自动装好）。
 
-Needs `python3-apt` (installed automatically via the `.deb`).
+### 1. 安装
 
-## Install
+**方式一：`.deb` 包（推荐）**
 
-### Option A — `.deb` package (recommended)
-
-Download `aptx_<version>_all.deb` from [Releases](https://github.com/your-name/aptx/releases), then:
+从 [Releases](https://github.com/your-name/aptx/releases) 下载 `aptx_<版本>_all.deb`：
 
 ```bash
-sudo apt install ./aptx_<version>_all.deb
+sudo apt install ./aptx_<版本>_all.deb
 ```
 
-### Option B — install script
+**方式二：安装脚本**
 
 ```bash
 sudo ./install.sh
 ```
 
-### Option C — run from source (no install)
+**方式三：源码直接运行**（无需安装）
 
 ```bash
-./aptx --help        # needs python3-apt on the system
+./aptx --help        # 系统需装有 python3-apt
 ```
 
-## Usage
+### 2. 第一次使用：更新并重建缓存
 
 ```bash
-sudo aptx update              # update sources + rebuild recommendation cache
-sudo aptx install vim         # install, then recommend 3 similar editors
-sudo aptx remove vim          # remove, then recommend 2 similar editors
-
-aptx search editor            # passed through to `apt search editor`
-aptx show vim                 # passed through to `apt show vim`
+sudo aptx update
 ```
 
-## How it works
-
-1. `aptx update` runs `apt update`, then walks `apt.Cache()` and writes
-   `name / short description / long description / section / installed / priority / essential`
-   into `/var/lib/aptx/cache.db` (SQLite).
-2. Before recommending, `aptx` checks the cache age. If it is missing or older than 7 days it
-   asks you to run `aptx update` first.
-3. On `install`/`remove`, it looks up same-section candidates from the cache, ranks them by
-   **debtags tag overlap** (falling back to section + priority), and excludes already-installed
-   and essential packages.
-4. Candidates are shown one by one with `y/N`; confirmed ones are installed together in a single
-   `apt` transaction.
-
-## Build the .deb
+### 3. 日常使用
 
 ```bash
-./deb/build_deb.sh 0.1.0     # produces aptx_0.1.0_all.deb
+sudo aptx install vim      # 安装 vim，装完推荐 3 款同类编辑器
+sudo aptx remove vim       # 卸载 vim，卸完推荐 2 款同类编辑器
+
+aptx search editor         # 原样透传给 apt
+aptx show vim
 ```
 
-## Release
+### 4. 推荐交互说明
 
-Pushing a `v*` tag builds the `.deb` in CI and creates a GitHub Release automatically:
+装完/卸完软件后，aptx 会逐个列出推荐软件（名称 + 简介），并询问：
+
+```
+推荐 1/3: nano
+  简介: 小巧易用的文本编辑器
+是否额外安装 nano? [y/N]
+```
+
+- 输入 `y`（或 `yes`）→ 加入待安装列表，全部确认后统一安装
+- 直接回车 → 跳过（**默认不装**，大写 N 表示默认值）
+- 在脚本/管道等非交互终端中会自动跳过推荐，不会卡住
+
+### 5. 常见问题
+
+| 问题             | 说明                                                         |
+| ---------------- | ------------------------------------------------------------ |
+| 提示需要 root？  | 安装/卸载/更新都需要 root，请用 `sudo` 运行                  |
+| 推荐没出现？     | 缓存缺失或超过 7 天会提示，先运行 `sudo aptx update`         |
+| 推荐不准？       | 安装 `debtags` 后启用标签匹配，推荐更精准：`sudo apt-get install debtags` |
+| 界面语言不对？   | 由 `LANG` 环境变量决定，`zh*` 中文，其他英文                 |
+
+---
+
+## 面向开发者
+
+### 工作原理
+
+1. `aptx update` 执行 `apt update`，随后遍历 `apt.Cache()`，把
+   `名称 / 短简介 / 长简介 / section / 是否已装 / priority / 是否 essential`
+   写入 `/var/lib/aptx/cache.db`（SQLite）。
+2. 推荐前检查缓存年龄，缺失或超过 7 天会提示先运行 `aptx update`。
+3. `install`/`remove` 后，从缓存取同 section 候选，按 **debtags 标签重叠度**排序
+   （无 debtags 时按简介关键词优先、再按 priority），排除已安装与 essential 包。
+4. 候选逐个 `y/N` 确认，选中的包在同一个 apt 事务中一次装完。
+
+### 构建 .deb
+
+```bash
+./deb/build_deb.sh 0.1.0     # 生成 aptx_0.1.0_all.deb
+```
+
+> 构建脚本会对 `deb/control` 的 `Description` 续行做自动修复，防止被格式化工具破坏。
+
+### 发布 Release
+
+推送 `v*` 标签即可自动构建 `.deb` 并创建 GitHub Release：
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The `.deb` is attached to the Release as an asset and is never committed to the repo.
+`.deb` 由 CI 构建并作为 Release 资产发布，不会提交进仓库。
 
-## Development
+### 开发与测试
 
 ```bash
-python3 -m unittest discover -v      # unit tests (no root needed)
-# integration test (root + python3-apt):
-sudo python3 -m unittest tests.test_integration -v
+python3 -m unittest discover -v                  # 单元测试（无需 root）
+python3 -m unittest tests.test_integration -v    # 真机集成测试（需 python3-apt）
 ```
 
-CI runs the full test suite on `debian:12`, `debian:13`, `ubuntu:22.04` and `ubuntu:24.04`
-containers (see `.github/workflows/test.yml`).
+CI 会在 `debian:12`、`debian:13`、`ubuntu:22.04`、`ubuntu:24.04` 四个容器中跑完整测试（见 `.github/workflows/test.yml`）。
 
-## License
+### 目录结构
+
+```
+aptx/                     # 源码入口脚本（./aptx 直接运行）
+src/aptx/
+  cli.py                  # 命令分发：update/install/remove 自实现，其余透传 apt
+  core.py                 # python-apt 安装/卸载/更新 + root 检测
+  cache.py                # SQLite 缓存与查询
+  recommend.py            # 推荐算法 + y/N 逐个交互
+  i18n.py                 # 系统语言检测与中英文文案
+deb/                      # deb 打包（control + build_deb.sh）
+tests/                    # 单元测试与集成测试
+.github/workflows/        # CI 与 Release 工作流
+```
+
+## 许可证
 
 MIT
+

@@ -21,8 +21,10 @@ mkdir -p "$BUILD/$PKG/usr/bin"
 mkdir -p "$BUILD/$PKG/usr/lib/aptx"
 mkdir -p "$BUILD/$PKG/usr/share/doc/aptx"
 
-# control 文件（注入版本号）
-sed "s/^Version: .*/Version: $VERSION/" "$ROOT/deb/control" > "$BUILD/$PKG/DEBIAN/control"
+# control 文件（注入版本号，并自愈 Description 续行缩进，防止格式化工具破坏）
+sed "s/^Version: .*/Version: $VERSION/" "$ROOT/deb/control" \
+  | awk '/^Description:/{c=1; print; next} c && NF && $0 !~ /^[[:space:]]/{print " " $0; next} {print}' \
+  > "$BUILD/$PKG/DEBIAN/control"
 
 # 安装版入口脚本
 cat > "$BUILD/$PKG/usr/bin/aptx" <<'EOF'

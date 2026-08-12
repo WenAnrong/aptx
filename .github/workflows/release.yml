@@ -1,32 +1,32 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+    push:
+        tags:
+            - "v*"
 
 permissions:
-  contents: write
+    contents: write
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
 
-      - name: Extract version from tag
-        id: version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            - name: Extract version from tag
+              id: version
+              run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Build .deb
-        run: ./deb/build_deb.sh "${{ steps.version.outputs.VERSION }}"
+            - name: Build .deb
+              run: ./deb/build_deb.sh "${{ steps.version.outputs.VERSION }}"
 
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "aptx_${{ steps.version.outputs.VERSION }}_all.deb" \
-            --title "aptx ${{ steps.version.outputs.VERSION }}" \
-            --generate-notes
+            - name: Publish GitHub Release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" \
+                    "aptx_${{ steps.version.outputs.VERSION }}_all.deb" \
+                    --title "aptx ${{ steps.version.outputs.VERSION }}" \
+                    --generate-notes
