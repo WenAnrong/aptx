@@ -85,7 +85,7 @@ aptx show vim
 | 想跳过安装确认？  | 与 `apt` 一致支持选项：`aptx install -y <包>`；模拟用 `aptx install -s <包>`，模拟不触发推荐 |
 | 首次必须 update？ | 未运行过 `sudo aptx update` 时，`install`/`remove` 会被拒绝，请先运行                        |
 | 缓存超过 7 天？   | 只提示刷新、不强制，`install`/`remove` 仍可正常执行                                          |
-| 推荐不准？        | `install.sh` 已自动安装 `debtags` 启用标签匹配，推荐更精准                                  |
+| 推荐不准？        | `install.sh` 已自动安装 `debtags` 启用标签匹配，推荐更精准                                   |
 | 界面语言不对？    | 由 `LANG` 环境变量决定，`zh*` 中文，其他英文                                                 |
 
 ---
