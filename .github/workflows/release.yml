@@ -19,14 +19,11 @@ jobs:
               id: version
               run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
-            - name: Build .deb
-              run: ./deb/build_deb.sh "${{ steps.version.outputs.VERSION }}"
-
             - name: Publish GitHub Release
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   gh release create "$GITHUB_REF_NAME" \
-                    "aptx_${{ steps.version.outputs.VERSION }}_all.deb" \
+                    install.sh uninstall.sh \
                     --title "aptx ${{ steps.version.outputs.VERSION }}" \
                     --generate-notes

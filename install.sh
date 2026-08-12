@@ -1,5 +1,5 @@
 #!/bin/bash
-# 免 deb 手动安装 aptx：/usr/bin/aptx + /usr/lib/aptx
+# 安装 aptx：/usr/bin/aptx + /usr/lib/aptx（卸载用 uninstall.sh）
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 

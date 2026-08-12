@@ -19,25 +19,23 @@
 | Debian | >= 12 (bookworm)              |
 | Ubuntu | >= 22.04 LTS (jammy/noble 等) |
 
-安装时依赖 `python3-apt`（用 `.deb` 方式会自动装好）。
+安装时依赖 `python3-apt`，`install.sh` 会自动安装。
 
 ### 1. 安装
 
-**方式一：`.deb` 包（推荐）**
-
-从 [Releases](https://github.com/your-name/aptx/releases) 下载 `aptx_<版本>_all.deb`：
-
-```bash
-sudo apt install ./aptx_<版本>_all.deb
-```
-
-**方式二：安装脚本**
+**方式一：安装脚本（推荐）**
 
 ```bash
 sudo ./install.sh
 ```
 
-**方式三：源码直接运行**（无需安装）
+卸载时使用 `uninstall.sh`：
+
+```bash
+sudo ./uninstall.sh
+```
+
+**方式二：源码直接运行**（无需安装）
 
 ```bash
 ./aptx --help        # 系统需装有 python3-apt
@@ -75,13 +73,13 @@ aptx show vim
 
 ### 5. 常见问题
 
-| 问题            | 说明                                                                      |
-| --------------- | ------------------------------------------------------------------------- |
-| 提示需要 root？ | 安装/卸载/更新都需要 root，请用 `sudo` 运行                               |
-| 想跳过安装确认？| 与 `apt` 一致支持选项：`aptx install -y <包>`；模拟用 `aptx install -s <包>`，模拟不触发推荐 |
-| 推荐没出现？    | 缓存缺失或超过 7 天会提示，先运行 `sudo aptx update`                      |
-| 推荐不准？      | 安装 `debtags` 后启用标签匹配，推荐更精准：`sudo apt-get install debtags` |
-| 界面语言不对？  | 由 `LANG` 环境变量决定，`zh*` 中文，其他英文                              |
+| 问题             | 说明                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| 提示需要 root？  | 安装/卸载/更新都需要 root，请用 `sudo` 运行                                                  |
+| 想跳过安装确认？ | 与 `apt` 一致支持选项：`aptx install -y <包>`；模拟用 `aptx install -s <包>`，模拟不触发推荐 |
+| 推荐没出现？     | 缓存缺失或超过 7 天会提示，先运行 `sudo aptx update`                                         |
+| 推荐不准？       | 安装 `debtags` 后启用标签匹配，推荐更精准：`sudo apt-get install debtags`                    |
+| 界面语言不对？   | 由 `LANG` 环境变量决定，`zh*` 中文，其他英文                                                 |
 
 ---
 
@@ -97,24 +95,16 @@ aptx show vim
    （无 debtags 时按简介关键词优先、再按 priority），排除已安装与 essential 包。
 4. 候选逐个 `y/N` 确认，选中的包在同一个 apt 事务中一次装完。
 
-### 构建 .deb
-
-```bash
-./deb/build_deb.sh 0.1.0     # 生成 aptx_0.1.0_all.deb
-```
-
-> 构建脚本会对 `deb/control` 的 `Description` 续行做自动修复，防止被格式化工具破坏。
-
 ### 发布 Release
 
-推送 `v*` 标签即可自动构建 `.deb` 并创建 GitHub Release：
+推送 `v*` 标签即可自动创建 GitHub Release，并把 `install.sh`、`uninstall.sh` 作为资产发布：
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-`.deb` 由 CI 构建并作为 Release 资产发布，不会提交进仓库。
+用户可直接从 Release 下载 `install.sh` / `uninstall.sh` 使用。
 
 ### 开发与测试
 
@@ -135,7 +125,7 @@ src/aptx/
   cache.py                # SQLite 缓存与查询
   recommend.py            # 推荐算法 + y/N 逐个交互
   i18n.py                 # 系统语言检测与中英文文案
-deb/                      # deb 打包（control + build_deb.sh）
+install.sh / uninstall.sh # 安装 / 卸载脚本
 tests/                    # 单元测试与集成测试
 .github/workflows/        # CI 与 Release 工作流
 ```
