@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 from aptx import __version__
-from aptx.cache import rebuild
+from aptx.cache import get_stale_days, rebuild
 from aptx.core import do_install, do_update, require_root
 from aptx.i18n import MSG, detect_lang
 from aptx.recommend import prompt_recommendations
@@ -109,6 +109,9 @@ def main(argv: list[str] | None = None) -> int:
         require_root(lang)
         if not _check_supported(lang):
             return 1
+        if get_stale_days() is None:
+            print(m["no_cache"].format(prog="aptx"), file=sys.stderr)
+            return 1
         rc = _transparent(["install"] + argv[1:])
         if rc == 0 and not _is_simulate(argv[1:]):
             target = _first_package(argv[1:])
@@ -122,6 +125,9 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         require_root(lang)
         if not _check_supported(lang):
+            return 1
+        if get_stale_days() is None:
+            print(m["no_cache"].format(prog="aptx"), file=sys.stderr)
             return 1
         rc = _transparent(["remove"] + argv[1:])
         if rc == 0 and not _is_simulate(argv[1:]):

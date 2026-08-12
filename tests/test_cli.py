@@ -2,13 +2,19 @@
 
 import io
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 from aptx import cli
 
 
 class CliTest(unittest.TestCase):
+    def setUp(self):
+        # 默认视为已执行过 update（缓存存在）；个别测试可覆盖此行为
+        self._stale = mock.patch("aptx.cli.get_stale_days", return_value=0)
+        self._stale.start()
+        self.addCleanup(self._stale.stop)
+
     def test_help(self):
         buf = io.StringIO()
         with redirect_stdout(buf):
@@ -101,6 +107,36 @@ class CliTest(unittest.TestCase):
             rc = cli.main(["remove", "vim"])
         call.assert_called_once_with(["apt", "remove", "vim"])
         prompt.assert_called_once()
+        self.assertEqual(rc, 0)
+
+    def test_install_blocked_without_update(self):
+        """从未 update（无缓存）→ 阻止 install，提示先 update。"""
+        err = io.StringIO()
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.get_stale_days", return_value=None
+        ), mock.patch("aptx.cli.subprocess.call") as call, redirect_stderr(err):
+            rc = cli.main(["install", "vim"])
+        call.assert_not_called()
+        self.assertEqual(rc, 1)
+        self.assertIn("update", err.getvalue())
+
+    def test_remove_blocked_without_update(self):
+        err = io.StringIO()
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.get_stale_days", return_value=None
+        ), mock.patch("aptx.cli.subprocess.call") as call, redirect_stderr(err):
+            rc = cli.main(["remove", "vim"])
+        call.assert_not_called()
+        self.assertEqual(rc, 1)
+
+    def test_install_allowed_with_stale_cache(self):
+        """缓存超过 7 天 → 只提示不阻止。"""
+        with mock.patch("aptx.core.os.geteuid", return_value=0), mock.patch(
+            "aptx.cli.get_stale_days", return_value=10
+        ), mock.patch("aptx.cli.subprocess.call", return_value=0
+        ) as call, mock.patch("aptx.cli.prompt_recommendations") as prompt:
+            rc = cli.main(["install", "vim"])
+        call.assert_called_once_with(["apt", "install", "vim"])
         self.assertEqual(rc, 0)
 
 
