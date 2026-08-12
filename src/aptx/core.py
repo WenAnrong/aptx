@@ -4,6 +4,7 @@ import os
 import sys
 
 import apt
+from apt.progress import base as apt_progress_base
 from apt.progress import text as apt_progress_text
 
 from aptx.i18n import MSG, detect_lang
@@ -28,7 +29,7 @@ def do_update() -> apt.Cache:
 def _commit(cache: apt.Cache) -> None:
     cache.commit(
         apt_progress_text.AcquireProgress(),
-        apt_progress_text.InstallProgress(),
+        apt_progress_base.InstallProgress(),
     )
 
 
