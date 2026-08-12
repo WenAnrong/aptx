@@ -8,9 +8,15 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-echo "安装依赖: python3 python3-apt python3-distro"
+echo "安装依赖: python3 python3-apt python3-distro debtags"
 apt-get update -qq
-apt-get install -y --no-install-recommends python3 python3-apt python3-distro
+apt-get install -y --no-install-recommends python3 python3-apt python3-distro debtags
+
+# 确保 debtags 标签数据存在（推荐排序用它做同类匹配，缺失不影响基本使用）
+if [ ! -s /var/lib/debtags/pkg-tags ]; then
+    echo "生成 debtags 标签数据..."
+    debtags update >/dev/null 2>&1 || echo "警告：debtags 标签数据生成失败，不影响 aptx 基本使用" >&2
+fi
 
 echo "复制代码到 /usr/lib/aptx"
 install -d /usr/lib/aptx

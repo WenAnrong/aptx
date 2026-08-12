@@ -19,15 +19,21 @@
 | Debian | >= 12 (bookworm)              |
 | Ubuntu | >= 22.04 LTS (jammy/noble 等) |
 
-安装时依赖 `python3-apt`，`install.sh` 会自动安装。
+安装时依赖 `python3-apt` 与 `debtags`，`install.sh` 会自动安装。
 
 ### 1. 安装
+
+直接克隆本仓库，然后运行安装脚本：
+
+````bash
+git clone https://github.com/WenAnrong/aptx.git
+```
 
 **方式一：安装脚本（推荐）**
 
 ```bash
 sudo ./install.sh
-```
+````
 
 卸载时使用 `uninstall.sh`：
 
@@ -73,14 +79,14 @@ aptx show vim
 
 ### 5. 常见问题
 
-| 问题             | 说明                                                                                         |
-| ---------------- | -------------------------------------------------------------------------------------------- |
-| 提示需要 root？  | 安装/卸载/更新都需要 root，请用 `sudo` 运行                                                  |
-| 想跳过安装确认？ | 与 `apt` 一致支持选项：`aptx install -y <包>`；模拟用 `aptx install -s <包>`，模拟不触发推荐 |
-| 首次必须 update？| 未运行过 `sudo aptx update` 时，`install`/`remove` 会被拒绝，请先运行                          |
-| 缓存超过 7 天？  | 只提示刷新、不强制，`install`/`remove` 仍可正常执行                                           |
-| 推荐不准？       | 安装 `debtags` 后启用标签匹配，推荐更精准：`sudo apt-get install debtags`                    |
-| 界面语言不对？   | 由 `LANG` 环境变量决定，`zh*` 中文，其他英文                                                 |
+| 问题              | 说明                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| 提示需要 root？   | 安装/卸载/更新都需要 root，请用 `sudo` 运行                                                  |
+| 想跳过安装确认？  | 与 `apt` 一致支持选项：`aptx install -y <包>`；模拟用 `aptx install -s <包>`，模拟不触发推荐 |
+| 首次必须 update？ | 未运行过 `sudo aptx update` 时，`install`/`remove` 会被拒绝，请先运行                        |
+| 缓存超过 7 天？   | 只提示刷新、不强制，`install`/`remove` 仍可正常执行                                          |
+| 推荐不准？        | `install.sh` 已自动安装 `debtags` 启用标签匹配，推荐更精准                                  |
+| 界面语言不对？    | 由 `LANG` 环境变量决定，`zh*` 中文，其他英文                                                 |
 
 ---
 
