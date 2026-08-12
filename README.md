@@ -110,7 +110,7 @@ python3 -m unittest discover -v                                     # 单元测�
 APTX_RUN_INTEGRATION=1 python3 -m unittest tests.test_integration -v  # 真机集成测试（需 python3-apt）
 ```
 
-CI 会在 `debian:12`、`debian:13`、`ubuntu:22.04`、`ubuntu:24.04` 四个容器中跑完整测试（见 `.github/workflows/test.yml`）。
+CI 会在 `debian:12`、`debian:13`、`ubuntu:22.04`、`ubuntu:24.04` 四个容器中跑单元测试（见 `.github/workflows/test.yml`）。集成测试可在本地运行：`APTX_RUN_INTEGRATION=1 python3 -m unittest tests.test_integration -v`。
 
 ### 目录结构
 

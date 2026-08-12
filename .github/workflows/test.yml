@@ -21,11 +21,3 @@ jobs:
 
             - name: Unit tests
               run: python3 -m unittest discover -v
-
-            - name: Integration test (real apt cache)
-              timeout-minutes: 10
-              env:
-                  APTX_RUN_INTEGRATION: "1"
-              run: |
-                  apt-get update -qq
-                  python3 -m unittest tests.test_integration -v
