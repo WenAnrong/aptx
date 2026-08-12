@@ -95,17 +95,6 @@ aptx show vim
    （无 debtags 时按简介关键词优先、再按 priority），排除已安装与 essential 包。
 4. 候选逐个 `y/N` 确认，选中的包在同一个 apt 事务中一次装完。
 
-### 发布 Release
-
-推送 `v*` 标签即可自动创建 GitHub Release，并把 `install.sh`、`uninstall.sh` 作为资产发布：
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-用户可直接从 Release 下载 `install.sh` / `uninstall.sh` 使用。
-
 ### 开发与测试
 
 ```bash
@@ -127,7 +116,7 @@ src/aptx/
   i18n.py                 # 系统语言检测与中英文文案
 install.sh / uninstall.sh # 安装 / 卸载脚本
 tests/                    # 单元测试与集成测试
-.github/workflows/        # CI 与 Release 工作流
+.github/workflows/        # CI 工作流
 ```
 
 ## 许可证
